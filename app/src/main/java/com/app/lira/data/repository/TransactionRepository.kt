@@ -69,6 +69,7 @@ object TransactionRepository {
     // The DB enforces a check constraint on `type`, so these are the only valid values.
     const val TYPE_PAYED = "payed"
     const val TYPE_RECEIVED = "received"
+    private const val PAGE = 1000L
 
     private val client = SupabaseClient.client
 
@@ -219,13 +220,22 @@ object TransactionRepository {
             ?: return@withContext Result.failure(Exception("You're not signed in."))
 
         return@withContext try {
-            val rows = client.postgrest["transactions"]
-                .select(Columns.raw("id, amount, type, source, description, date, recurring_id, trip_id, currency, category(name)")) {
-                    filter { eq("user_id", userId) }
-                    order("date", Order.DESCENDING)
-                    limit(limit)
-                }
-                .decodeList<TransactionDetail>()
+            // The server caps one answer (1000 rows by default), so big reads go page by page.
+            val rows = ArrayList<TransactionDetail>()
+            while (rows.size < limit) {
+                val want = minOf(PAGE, limit - rows.size)
+                val page = client.postgrest["transactions"]
+                    .select(Columns.raw("id, amount, type, source, description, date, recurring_id, trip_id, currency, category(name)")) {
+                        filter { eq("user_id", userId) }
+                        order("date", Order.DESCENDING)
+                        order("id", Order.DESCENDING)
+                        range(rows.size.toLong(), rows.size + want - 1)
+                    }
+                    .decodeList<TransactionDetail>()
+                rows += page
+                // A short page can also mean a lower server cap: only an empty one ends a big read.
+                if (page.isEmpty() || limit <= PAGE) break
+            }
 
             Result.success(rows)
         } catch (e: Exception) {

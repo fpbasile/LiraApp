@@ -70,8 +70,8 @@ object CsvImport {
             require(table.isNotEmpty()) { "That file is empty." }
             val header = table.first().map { it.trim().lowercase() }
             fun col(vararg names: String) = names.firstNotNullOfOrNull { n -> header.indexOf(n).takeIf { it >= 0 } }
-            val iDate = col("date") ?: error("This doesn't look like a Lira export (no date column).")
-            val iAmount = col("amount") ?: error("This doesn't look like a Lira export (no amount column).")
+            val iDate = col("date") ?: error("This doesn't look like a bank statement or a Lira export (no date column).")
+            val iAmount = col("amount") ?: error("This doesn't look like a bank statement or a Lira export (no amount column).")
             val iType = col("type")
             val iCurrency = col("currency")
             val iCategory = col("category")
@@ -171,7 +171,7 @@ object CsvImport {
     }
 
     /** RFC 4180-ish: quoted fields, doubled quotes, commas and newlines inside quotes, CRLF. */
-    internal fun parseCsv(text: String): List<List<String>> {
+    internal fun parseCsv(text: String, delimiter: Char = ','): List<List<String>> {
         val rows = mutableListOf<List<String>>()
         var row = mutableListOf<String>()
         val field = StringBuilder()
@@ -185,7 +185,7 @@ object CsvImport {
                 } else field.append(c)
             } else when (c) {
                 '"' -> quoted = true
-                ',' -> { row.add(field.toString()); field.clear() }
+                delimiter -> { row.add(field.toString()); field.clear() }
                 '\r' -> Unit
                 '\n' -> { row.add(field.toString()); field.clear(); rows.add(row); row = mutableListOf() }
                 else -> field.append(c)

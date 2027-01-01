@@ -331,6 +331,7 @@ fun InsightsScreen(navController: NavHostController) {
                     }
 
                     Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        MonthSheetLink(Modifier.riseIn(i++, playEntry)) { navController.navigate(Routes.monthSheet(month)) }
                         MonthCalendarCard(
                             month = month, today = today,
                             spend = spendMap, income = incomeMap, recurringDays = recurringDays,

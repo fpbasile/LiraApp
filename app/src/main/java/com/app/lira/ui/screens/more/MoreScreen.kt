@@ -139,12 +139,20 @@ fun MoreScreen(navController: NavHostController) {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             busy = true
-            message = "Importing…"
+            message = "Reading the file…"
             val text = runCatching {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                    context.contentResolver.openInputStream(uri)?.use { com.app.lira.data.BankFileParser.decode(it.readBytes()) }
                 }
             }.getOrNull()
+            // A bank statement gets its own preview; Lira's own export goes straight in.
+            val bank = text?.let { t -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { com.app.lira.data.BankFileParser.parse(t) }.getOrNull() } }
+            if (bank != null) {
+                com.app.lira.data.BankImporter.pending = bank
+                message = null; busy = false
+                navController.navigate(Routes.BANK_IMPORT) { launchSingleTop = true }
+                return@launch
+            }
             message = if (text == null) "Couldn't read that file." else {
                 CsvImport.import(text, homeCode).fold(
                     onSuccess = { r ->
@@ -265,7 +273,7 @@ fun MoreScreen(navController: NavHostController) {
                 NavRow(Icons.Outlined.FileDownload, "Export entries (CSV)") {
                     if (!busy) exportLauncher.launch("lira-entries-${LocalDate.now()}.csv")
                 }
-                NavRow(Icons.Outlined.FileUpload, "Import entries (CSV)") {
+                NavRow(Icons.Outlined.FileUpload, "Import from your bank or a CSV") {
                     if (!busy) importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel", "*/*"))
                 }
                 if (offline) {

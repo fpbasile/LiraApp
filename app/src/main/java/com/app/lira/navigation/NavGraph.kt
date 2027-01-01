@@ -77,6 +77,10 @@ object Routes {
     const val WALLET = "wallet"
     const val MORE = "more"
 
+    const val BANK_IMPORT = "bank_import"
+    const val SUBSCRIPTIONS = "subscriptions"
+    const val MONTH_SHEET = "month_sheet/{month}"
+    fun monthSheet(month: java.time.YearMonth) = "month_sheet/$month"
     const val MANAGE_CATEGORIES = "manage_categories"
     const val RECURRING = "recurring"
     const val RECURRING_EDIT = "recurring_edit?id={id}"
@@ -174,6 +178,12 @@ fun NavGraph(navController: NavHostController) {
             composable(Routes.INSIGHTS) { InsightsScreen(navController) }
             composable(Routes.WALLET) { com.app.lira.ui.screens.wallet.WalletScreen(navController) }
             composable(Routes.MORE) { MoreScreen(navController) }
+            composable(Routes.BANK_IMPORT) { com.app.lira.ui.screens.more.BankImportScreen(navController) }
+            composable(Routes.SUBSCRIPTIONS) { com.app.lira.ui.screens.wallet.SubscriptionsScreen(navController) }
+            composable(Routes.MONTH_SHEET, arguments = listOf(navArgument("month") { type = NavType.StringType })) { entry ->
+                val month = runCatching { java.time.YearMonth.parse(entry.arguments?.getString("month")) }.getOrDefault(java.time.YearMonth.now())
+                com.app.lira.ui.screens.insights.MonthSheetScreen(navController, month)
+            }
             composable(Routes.MANAGE_CATEGORIES) { CategoriesScreen(navController) }
             composable(Routes.RECURRING) { RecurringListScreen(navController) }
             composable(

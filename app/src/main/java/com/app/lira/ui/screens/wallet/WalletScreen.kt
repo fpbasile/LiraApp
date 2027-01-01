@@ -95,6 +95,7 @@ fun WalletScreen(navController: NavHostController) {
     var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) { WalletData.refreshRemote() }
+    LaunchedEffect(HomeEvents.dataVersion) { SubscriptionsData.load() }
     LaunchedEffect(HomeEvents.dataVersion, BalanceRepository.version) { WalletData.refresh() }
 
     fun saveIncome(draft: IncomeDraft, original: Recurring?) {
@@ -161,6 +162,9 @@ fun WalletScreen(navController: NavHostController) {
 
             Spacer(Modifier.height(24.dp))
             MonthCard(snap, home)
+
+            Spacer(Modifier.height(12.dp))
+            SubscriptionsCard(home) { navController.navigate(com.app.lira.navigation.Routes.SUBSCRIPTIONS) }
 
             Spacer(Modifier.height(24.dp))
             SectionLabel("Stable income")
@@ -466,7 +470,7 @@ private fun EmptyIncome(onAdd: () -> Unit) {
         Icon(Icons.Outlined.AccountBalanceWallet, null, tint = Mint, modifier = Modifier.size(26.dp))
         Text("When does money come in?", style = LiraType.BodyL.copy(fontWeight = FontWeight.SemiBold))
         Text(
-            "Add your salary, CAF, APL, bourse… Lira shows your next payday, what you can spend each day until then, and how the month ends.",
+            "Add your salary, benefits, pension or anything that lands regularly. Lira shows your next payday, what you can spend each day until then, and how the month ends.",
             style = LiraType.BodyM.copy(color = LiraColors.TextSecondary)
         )
         PrimaryButton("Add stable income", onAdd, Modifier.fillMaxWidth())

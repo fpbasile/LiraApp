@@ -32,21 +32,22 @@ import java.time.temporal.ChronoUnit
 
 // ───────────────────────────── Kinds of stable income ─────────────────────────────
 
-/** A kind of steady money coming in (salary, CAF…): icon + tint, recognised from the entry's name. */
+/** A kind of steady money coming in (salary, benefits…): icon + tint, recognised from the entry's name. */
 data class IncomeKind(val key: String, val label: String, val icon: ImageVector, val color: Color, val words: List<String>)
 
 object IncomeKinds {
-    val Salary = IncomeKind("salary", "Salary", Icons.Outlined.Work, Color(0xFF8FC79C), listOf("salary", "salaire", "paie", "paye", "wage", "job", "travail"))
-    val Caf = IncomeKind("caf", "CAF", Icons.Outlined.FamilyRestroom, Color(0xFF7FB3E6), listOf("caf", "allocation", "prime d activite", "prime activite", "rsa"))
-    val Apl = IncomeKind("apl", "APL", Icons.Outlined.House, Color(0xFF6AC9CE), listOf("apl", "aide au logement", "logement", "housing", "als", "alf"))
-    val Grant = IncomeKind("grant", "Bourse", Icons.Outlined.School, Color(0xFFE9C46A), listOf("bourse", "crous", "grant", "scholarship", "student"))
+    // Labels stay universal; the keywords also know local names (CAF, APL, bourse…), so those still get the right look.
+    val Salary = IncomeKind("salary", "Salary", Icons.Outlined.Work, Color(0xFF8FC79C), listOf("salary", "salaire", "paie", "paye", "payroll", "paycheck", "wage", "wages", "job", "travail"))
+    val Freelance = IncomeKind("freelance", "Freelance", Icons.Outlined.Laptop, Color(0xFFB09DE9), listOf("freelance", "client", "facture", "invoice", "side job", "side hustle", "auto entrepreneur"))
+    val Benefits = IncomeKind("benefits", "Benefits", Icons.Outlined.AccountBalance, Color(0xFF7FB3E6), listOf("benefit", "allocation", "welfare", "social security", "child benefit", "unemployment", "housing benefit", "caf", "apl", "als", "alf", "rsa", "aide au logement", "prime d activite", "prime activite", "chomage", "france travail", "pole emploi"))
+    val Grant = IncomeKind("grant", "Student grant", Icons.Outlined.School, Color(0xFFE9C46A), listOf("grant", "scholarship", "student", "student loan", "stipend", "bourse", "crous"))
     val Pension = IncomeKind("pension", "Pension", Icons.Outlined.Elderly, Color(0xFFD48AAD), listOf("pension", "retraite", "retirement"))
-    val Freelance = IncomeKind("freelance", "Freelance", Icons.Outlined.Laptop, Color(0xFFB09DE9), listOf("freelance", "client", "facture", "invoice", "auto entrepreneur"))
-    val Unemployment = IncomeKind("unemployment", "Chômage", Icons.Outlined.AccountBalance, Color(0xFFCB7A5D), listOf("chomage", "france travail", "pole emploi", "are", "unemployment"))
+    val Family = IncomeKind("family", "Family", Icons.Outlined.FamilyRestroom, Color(0xFF6AC9CE), listOf("parents", "mom", "dad", "famille", "allowance", "pocket money", "argent de poche"))
+    val Rental = IncomeKind("rental", "Rental", Icons.Outlined.House, Color(0xFFCB7A5D), listOf("rent", "rental income", "tenant", "loyer", "locataire", "airbnb"))
     val Other = IncomeKind("other", "Other", Icons.Outlined.Payments, Color(0xFF9E9EA4), emptyList())
 
     /** Order of the quick picks in onboarding and the add sheet. */
-    val picks = listOf(Salary, Caf, Apl, Grant, Unemployment, Pension, Freelance, Other)
+    val picks = listOf(Salary, Freelance, Benefits, Grant, Pension, Family, Rental, Other)
 
     fun of(name: String): IncomeKind {
         val n = java.text.Normalizer.normalize(name.lowercase(), java.text.Normalizer.Form.NFD)
@@ -106,9 +107,9 @@ object BalanceRepository {
         local
     }
 
-    suspend fun set(amount: Double): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun set(amount: Double, at: Long = System.currentTimeMillis()): Result<Unit> = withContext(Dispatchers.IO) {
         val user = DataMode.userKey() ?: return@withContext Result.failure(Exception("You're not signed in."))
-        val anchor = BalanceAnchor(amount, System.currentTimeMillis())
+        val anchor = BalanceAnchor(amount, at)
         AppPrefs.setBankBalance(user, anchor.amount, anchor.at)
         version++
         if (DataMode.isLocal) return@withContext Result.success(Unit)

@@ -44,6 +44,11 @@ object CategoryStyle {
         CategoryIcon("book", Icons.Outlined.MenuBook),
         CategoryIcon("phone", Icons.Outlined.PhoneAndroid),
         CategoryIcon("subscription", Icons.Outlined.Subscriptions),
+        CategoryIcon("laundry", Icons.Outlined.LocalLaundryService),
+        CategoryIcon("savings", Icons.Outlined.Savings),
+        CategoryIcon("school", Icons.Outlined.School),
+        CategoryIcon("repeat", Icons.Outlined.Repeat),
+        CategoryIcon("transfer", Icons.Outlined.SwapHoriz),
         CategoryIcon("salary", Icons.Outlined.Payments),
         CategoryIcon("other", Icons.Outlined.Category)
     )
@@ -86,6 +91,11 @@ object CategoryStyle {
         val n = name.orEmpty().lowercase()
         fun has(vararg words: String) = words.any { n.contains(it) }
         return when {
+            has("campus", "crous", "student") -> 2 to "school"
+            has("laundry", "laverie") -> 8 to "laundry"
+            has("saving", "epargne", "épargne") -> 9 to "savings"
+            has("transfer", "virement") -> 9 to "transfer"
+            has("fixed") -> 5 to "repeat"
             has("grocer", "supermarket", "courses", "food shop", "market") -> 0 to "cart"
             has("coffee", "café", "cafe") -> 2 to "coffee"
             has("eat", "restaurant", "food", "lunch", "dinner", "resto", "bar") -> 1 to "food"

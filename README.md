@@ -9,6 +9,9 @@ Built with Kotlin, Jetpack Compose, and Supabase.
 - **Log expenses and income** with categories, descriptions, and custom timestamps
 - **Receipt scanning** — snap a photo, Gemini AI extracts the merchant/amount/date/category, you review and confirm before it's saved
 - **Recurring payments and income** — set up a schedule (daily/weekly/monthly/yearly, with an optional end date) and it auto-posts real transactions when they come due, no manual re-entry
+- **Bank import** — open your bank's CSV (built for Crédit Mutuel, similar formats work): merchants are cleaned up and sorted, duplicates skipped, balance updated
+- **Subscriptions** — monthly payments spotted automatically, with upcoming dates and price changes
+- **Month sheet** — every day by category, like a spreadsheet
 - **Calendar view** — month grid with spend/income/recurring indicators per day, tap a day to see what happened
 - **Stats** — spending trend charts, category breakdown (donut + bars), spending by day of week
 - **Spending limits** — daily, weekly, and monthly, with progress bars on the home screen

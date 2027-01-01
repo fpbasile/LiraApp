@@ -548,6 +548,8 @@ fun TimelineRow(
     modifier: Modifier = Modifier,
     income: Boolean = false,
     scheduled: Boolean = false,
+    /** Off for lists where no row has a time (bank entries only know their day). */
+    showTime: Boolean = true,
     onClick: (() -> Unit)? = null
 ) {
     Row(
@@ -557,7 +559,7 @@ fun TimelineRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(time, style = LiraType.BodyS.copy(fontSize = 12.sp, color = LiraColors.TextTertiary, fontFeatureSettings = "tnum"), modifier = Modifier.width(40.dp))
+        if (showTime) Text(time, style = LiraType.BodyS.copy(fontSize = 12.sp, color = LiraColors.TextTertiary, fontFeatureSettings = "tnum"), modifier = Modifier.width(40.dp))
         CategoryIconBadge(icon, color, 34.dp, dashed = scheduled)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = LiraType.BodyM.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, color = if (scheduled) LiraColors.TextTertiary else LiraColors.TextPrimary), maxLines = 1, overflow = TextOverflow.Ellipsis)

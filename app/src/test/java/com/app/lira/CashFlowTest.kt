@@ -89,13 +89,14 @@ class CashFlowTest {
     @Test fun recognisesIncomeKinds() {
         assertEquals(IncomeKinds.Salary, IncomeKinds.of("Salaire"))
         assertEquals(IncomeKinds.Salary, IncomeKinds.of("Salary"))
-        assertEquals(IncomeKinds.Caf, IncomeKinds.of("CAF"))
-        assertEquals(IncomeKinds.Caf, IncomeKinds.of("Prime d'activité"))
-        assertEquals(IncomeKinds.Apl, IncomeKinds.of("APL"))
+        assertEquals(IncomeKinds.Benefits, IncomeKinds.of("CAF"))
+        assertEquals(IncomeKinds.Benefits, IncomeKinds.of("Prime d'activité"))
+        assertEquals(IncomeKinds.Benefits, IncomeKinds.of("APL"))
         assertEquals(IncomeKinds.Grant, IncomeKinds.of("Bourse CROUS"))
         assertEquals(IncomeKinds.Pension, IncomeKinds.of("Retraite"))
-        assertEquals(IncomeKinds.Unemployment, IncomeKinds.of("France Travail"))
-        assertEquals(IncomeKinds.Other, IncomeKinds.of("Loyer coloc"))
+        assertEquals(IncomeKinds.Benefits, IncomeKinds.of("France Travail"))
+        assertEquals(IncomeKinds.Rental, IncomeKinds.of("Loyer coloc"))
+        IncomeKinds.picks.forEach { assertEquals(it, IncomeKinds.of(it.label)) }
         // Whole words only: "are" (chômage) must not match inside "careful".
         assertEquals(IncomeKinds.Other, IncomeKinds.of("careful"))
         assertEquals(IncomeKinds.Other, IncomeKinds.of(""))

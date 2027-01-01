@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
 private val Mint = Color(0xFF8FC79C)
 
 /**
- * Onboarding step 3: the steady money coming in (salary, CAF, APL, bourse…) and, optionally,
+ * Onboarding step 3: the steady money coming in (salary, benefits, pension…) and, optionally,
  * today's bank balance. Nothing is written until "Continue".
  */
 @Composable
@@ -56,7 +56,7 @@ fun IncomeStep(home: String, onDone: () -> Unit) {
                     style = LiraType.TitleL.copy(fontFamily = NumberFont, fontSize = 32.sp, lineHeight = 35.sp, letterSpacing = (-0.02).em)
                 )
                 Text(
-                    "Your steady money — salary, CAF, APL, bourse… Lira logs each one on its day and keeps your bank balance live.",
+                    "Your steady money — salary, benefits, pension, family help… Lira logs each one on its day and keeps your bank balance live.",
                     style = LiraType.BodyM.copy(color = LiraColors.TextSecondary)
                 )
             }

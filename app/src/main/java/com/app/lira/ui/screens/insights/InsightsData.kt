@@ -75,7 +75,9 @@ data class InsightEntry(
         return (listOf(base) + extra).joinToString(" · ")
     }
 
-    fun timeLabel(): String = dateTime.format(DateTimeFormatter.ofPattern("HH:mm"))
+    /** Empty at midnight: recurring and bank entries only know their day. */
+    fun timeLabel(): String =
+        if (dateTime.hour == 0 && dateTime.minute == 0) "" else dateTime.format(DateTimeFormatter.ofPattern("HH:mm"))
 }
 
 const val UNCATEGORISED = "Uncategorised"

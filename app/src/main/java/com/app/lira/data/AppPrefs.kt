@@ -47,6 +47,16 @@ object AppPrefs {
         get() = prefs?.getStringSet("dismissed_subscriptions", null)?.toSet() ?: emptySet()
         set(v) { prefs?.edit()?.putStringSet("dismissed_subscriptions", HashSet(v))?.apply() }
 
+    /** Payments the user confirmed as subscriptions on the Subscriptions page (normalised names). */
+    var confirmedSubscriptions: Set<String>
+        get() = prefs?.getStringSet("confirmed_subscriptions", null)?.toSet() ?: emptySet()
+        set(v) { prefs?.edit()?.putStringSet("confirmed_subscriptions", HashSet(v))?.apply() }
+
+    /** Payments the user said are not subscriptions there. */
+    var rejectedSubscriptions: Set<String>
+        get() = prefs?.getStringSet("rejected_subscriptions", null)?.toSet() ?: emptySet()
+        set(v) { prefs?.edit()?.putStringSet("rejected_subscriptions", HashSet(v))?.apply() }
+
     /** Bank balance the user typed, and when (epoch ms) — per account. Lira moves it with every entry after that. */
     fun bankBalance(user: String): Pair<Double, Long>? {
         val p = prefs ?: return null
@@ -56,6 +66,16 @@ object AppPrefs {
 
     fun setBankBalance(user: String, amount: Double, at: Long = System.currentTimeMillis()) {
         prefs?.edit()?.putString("bank_balance_$user", amount.toString())?.putLong("bank_balance_at_$user", at)?.apply()
+    }
+
+    /** What the user chose for each merchant in a bank import (merchant key → choice), per account. */
+    fun bankRules(user: String): Map<String, String> = runCatching {
+        val o = org.json.JSONObject(prefs?.getString("bank_rules_$user", null) ?: return emptyMap())
+        o.keys().asSequence().associateWith { o.getString(it) }
+    }.getOrDefault(emptyMap())
+
+    fun saveBankRules(user: String, rules: Map<String, String>) {
+        prefs?.edit()?.putString("bank_rules_$user", org.json.JSONObject(bankRules(user) + rules).toString())?.apply()
     }
 
     fun clearBankBalance(user: String) {

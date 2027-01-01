@@ -114,7 +114,7 @@ fun IncomeSheet(
     var name by remember { mutableStateOf(initial?.name ?: presetKind?.takeIf { it != IncomeKinds.Other }?.label ?: "") }
     var amountText by remember { mutableStateOf(initial?.amount?.let { Money.format(it, home, trimZeros = true).filter { c -> c.isDigit() || c == '.' || c == ',' } } ?: "") }
     var weekly by remember { mutableStateOf(initial?.interval == "weekly") }
-    var day by remember { mutableIntStateOf(initial?.day ?: if (presetKind == IncomeKinds.Caf || presetKind == IncomeKinds.Apl) 5 else 1) }
+    var day by remember { mutableIntStateOf(initial?.day ?: 1) }
     var localError by remember { mutableStateOf<String?>(null) }
     val kind = IncomeKinds.of(name)
 
@@ -129,7 +129,6 @@ fun IncomeSheet(
                     val sel = kind == k && name.isNotBlank()
                     KindPill(k, sel) {
                         name = if (k == IncomeKinds.Other) "" else k.label
-                        if (k == IncomeKinds.Caf || k == IncomeKinds.Apl) { weekly = false; day = 5 }
                     }
                 }
             }
@@ -138,7 +137,7 @@ fun IncomeSheet(
                 KindBadge(kind, 48.dp)
                 LiraTextField(
                     value = name, onValueChange = { name = it.take(40); localError = null },
-                    placeholder = "e.g. Salary, CAF, APL…", label = "Name", modifier = Modifier.weight(1f)
+                    placeholder = "e.g. Salary, Benefits, Rent…", label = "Name", modifier = Modifier.weight(1f)
                 )
             }
 

@@ -138,6 +138,17 @@ object LocalDb {
         withIds.size
     }
 
+    /** Same as [insertTransactions], returning the new ids. */
+    fun insertAll(rows: List<LocalTxn>): List<Int> = mutate {
+        val withIds = rows.map { it.copy(id = newId()) }
+        state = state.copy(transactions = state.transactions + withIds)
+        withIds.map { it.id }
+    }
+
+    fun deleteTransactions(ids: Set<Int>) = mutate {
+        state = state.copy(transactions = state.transactions.filterNot { it.id in ids })
+    }
+
     fun updateTransaction(id: Int, change: (LocalTxn) -> LocalTxn) = mutate {
         state = state.copy(transactions = state.transactions.map { if (it.id == id) change(it) else it })
     }
